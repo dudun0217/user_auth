@@ -1,0 +1,25 @@
+# 禁止直接访问配置文件和日志文件
+<FilesMatch "\.(php)$">
+    <If "%{REQUEST_FILENAME} == '%{DOCUMENT_ROOT}/config.php' || %{REQUEST_FILENAME} == '%{DOCUMENT_ROOT}/utils.php' || %{REQUEST_FILENAME} == '%{DOCUMENT_ROOT}/error.log'">
+        Order Allow,Deny
+        Deny from all
+    </If>
+</FilesMatch>
+
+# 开启HTTPS（生产环境）
+# RewriteEngine On
+# RewriteCond %{HTTPS} off
+# RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# 防止SQL注入和XSS
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "DENY"
+    Header set X-XSS-Protection "1; mode=block"
+    Header set Content-Security-Policy "default-src 'self';"
+</IfModule>
+
+# 设置PHP配置
+php_flag display_errors off
+php_flag log_errors on
+php_value error_log /path/to/error.log
